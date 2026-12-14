@@ -1,5 +1,4 @@
-# maze_layout.py
-#peu comporter toutes les config possibles, à modifier comme on le souhaite
+# disposition des murs, modifiable pour tester d'autres labyrinthes
 
 GRID_WIDTH = 20
 GRID_HEIGHT= 22

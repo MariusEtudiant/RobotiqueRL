@@ -81,7 +81,6 @@ def plot_policy(ax, Qmat, title):
         X.append(state[0]); Y.append(state[1])
         U.append(dx); V.append(dy)
     ax.quiver(X,Y,U,V, angles='xy', scale_units='xy', scale=1)
-    # murs & base
     for w in WALLS: ax.plot(*w,'ks',markersize=3)
     ax.plot(*BASE_POSITION,'ro',markersize=5)
     ax.set_xlim(-1,GRID_WIDTH); ax.set_ylim(-1,GRID_HEIGHT)

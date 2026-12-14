@@ -19,7 +19,7 @@ Five seeds, 2,000 training episodes each, 303 start cells (details in [`results.
 ![Learning curve](outputs_images/evaluation.png)
 
 **What the comparison shows.** Training success reaches 100% on every seed, yet two seeds out
-of five follow an optimal path from only 46–48% of the cells, against 93–95% for the other
+of five follow an optimal path from only 46 to 48% of the cells, against 93 to 95% for the other
 three. Whole regions of the maze lock into a detour early in training and ε-greedy exploration,
 which decays to 1%, never revisits them. A success rate alone would hide this; checking every
 state against the value-iteration optimum does not.

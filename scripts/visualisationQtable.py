@@ -45,7 +45,6 @@ for idx, q_vals in enumerate(Q):
     x, y = idx_to_state[idx]
     best_a = int(np.argmax(q_vals))
     dx, dy = direction_map[best_a]
-    #couleur normalisée (0..1)
     c = q_vals[best_a] / max_q
     #épaisseur selon proximité base
     dist = np.hypot(x - BASE_POSITION[0], y - BASE_POSITION[1])

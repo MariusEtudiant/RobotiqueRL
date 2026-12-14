@@ -26,7 +26,7 @@ WALLS = build_maze()
 valid_states = [(x,y) for x in range(GRID_WIDTH) for y in range(GRID_HEIGHT) if (x,y) not in WALLS]
 state_to_idx = {s:i for i,s in enumerate(valid_states)}
 
-# AeFFICHAGE DU LABYRINTHE
+#AFFICHAGE DU LABYRINTHE
 
 def show_maze():
     fig, ax = plt.subplots()
@@ -72,7 +72,6 @@ def train_q_learning():
 
     for ep in range(1, N_EPISODES+1):
         eps = max(EPS_MIN, EPS_START * np.exp(-ep/EPS_DECAY))
-        #choisir un départ aléatoire différent de la base
         start = random.choice(valid_states)
         while start == BASE_POS:
             start = random.choice(valid_states)
@@ -92,13 +91,11 @@ def train_q_learning():
             nxt_idx = state_to_idx.get(nxt, None)
             future_v= np.max(q_table[nxt_idx]) if nxt_idx is not None else 0
 
-            # Q update
             q_table[state_idx,aidx] = (
                 (1-ALPHA)*q_table[state_idx,aidx]
                 + ALPHA*(r + GAMMA*future_v)
             )
 
-            # transition
             if nxt_idx is None:
                 #un mur invalide improbable
                 nxt_idx = state_idx
@@ -151,24 +148,19 @@ def plot_path(path):
     ax.set_xlim(-1, GRID_WIDTH)
     ax.set_ylim(-1, GRID_HEIGHT)
     ax.grid(True)
-    #dessine murs & base
     for w in WALLS:
         ax.plot(*w, 'ks', markersize=6)
     ax.plot(*BASE_POS, 'ro', markersize=10)
-    #préparer l'objet robot et la ligne de tracé
     robot, = ax.plot([], [], 'bo', markersize=8)
     line,  = ax.plot([], [], 'b-', linewidth=2)
-    #animation pas à pas
     xs, ys = [], []
     for (x, y) in path:
         xs.append(x)
         ys.append(y)
-        # met à jour la ligne (trace) et la position du robot
         line.set_data(xs, ys)
         robot.set_data([x], [y])
         plt.draw()
         plt.pause(0.4)
-    #pause finale pour bien voir le chemin complet
     plt.pause(3)
     plt.close(fig)
 
@@ -180,16 +172,13 @@ def plot_success_rate(stats, window=50):
     goals = stats['goals']  # vecteur 0/1 de longueur N_EPISODES
     episodes = np.arange(1, len(goals) + 1)
 
-    # Taux de réussite cumulé à l'épisode t
     cumulative_rate = np.cumsum(goals) / episodes
 
-    # Moyenne glissante sur 'window' épisodes
     if len(goals) >= window:
         kernel = np.ones(window) / window
         moving_rate = np.convolve(goals, kernel, mode='valid')
         plt.plot(np.arange(window, len(goals) + 1), moving_rate,
                  label=f"Moyenne glissante sur {window} épisodes")
-    # On trace aussi le taux cumulé
     plt.plot(episodes, cumulative_rate, label="Taux de réussite cumulé")
     plt.xlabel("Épisode")
     plt.ylabel("Taux de réussite")
@@ -202,20 +191,13 @@ def plot_success_rate(stats, window=50):
 
 #MAIN
 if __name__=="__main__":
-    # 1)Affiche le labyrinthe
     show_maze()
-    # 2)Entraîne et récupère Q_final
     Q_final, stats = train_q_learning()
-    # 3)Sauvegarde la Q-table finale
     save_q(Q_final, "q_table.npy")
-    # 4)Charge-la (pour démonstration)
     Q = load_q("q_table.npy")
-    # 5)Extrait la politique gloutonne
     policy = extract_policy(Q)
-    # 6)Simule depuis un départ aléatoire
     start = random.choice([s for s in valid_states if s!=BASE_POS])
     print("Départ :", start)
     path = simulate(policy, start)
-    # 7)Affiche la trajectoire et les stats
     plot_path(path)
     plot_success_rate(stats, window=50)
