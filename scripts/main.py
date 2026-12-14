@@ -7,7 +7,6 @@ import matplotlib.pyplot as plt
 from maze_layout import GRID_WIDTH, GRID_HEIGHT, BASE_POS, build_maze
 
 
-#CONFIG GLOBALE
 logging.basicConfig(level=logging.INFO, format='%(message)s')
 ACTIONS = ['up', 'down', 'left', 'right']
 ACTION_DELTAS = {'up': (0, 1), 'down': (0, -1), 'left': (-1, 0), 'right': (1, 0)}
@@ -22,11 +21,9 @@ N_EPISODES= 2000
 
 WALLS = build_maze()
 
-#États valides et mappages
 valid_states = [(x,y) for x in range(GRID_WIDTH) for y in range(GRID_HEIGHT) if (x,y) not in WALLS]
 state_to_idx = {s:i for i,s in enumerate(valid_states)}
 
-#AFFICHAGE DU LABYRINTHE
 
 def show_maze():
     fig, ax = plt.subplots()
@@ -38,7 +35,6 @@ def show_maze():
     ax.legend(); ax.grid(True); ax.set_title("Labyrinthe")
     plt.draw(); plt.pause(2); plt.close(fig)
 
-#ENVIRONNEMENT
 def is_valid(pos):
     x,y = pos
     return 0<=x<GRID_WIDTH and 0<=y<GRID_HEIGHT and pos not in WALLS
@@ -53,7 +49,6 @@ def step_env(pos, action):
     return nxt, -1
 
 
-#q-learning
 def choose_action(q_table, idx, eps):
     if random.random() < eps:
         return random.randrange(len(ACTIONS))
@@ -97,7 +92,6 @@ def train_q_learning():
             )
 
             if nxt_idx is None:
-                #un mur invalide improbable
                 nxt_idx = state_idx
             state_idx = nxt_idx
 
@@ -114,15 +108,12 @@ def train_q_learning():
     return q_table, stats
 
 
-#SAUVEGARDE & CHARGEMENT
-
 def save_q(q_table, fname="q_table.npy"):
     np.save(fname, q_table)
 
 def load_q(fname="q_table.npy"):
     return np.load(fname)
 
-#EXTRACTION DE POLITIQUE
 
 def extract_policy(q_table):
     return {
@@ -130,7 +121,6 @@ def extract_policy(q_table):
         for state in valid_states
     }
 
-#SIMULATION & VISUALISATION
 
 def simulate(policy, start):
     path = [start]; pos=start
@@ -165,11 +155,7 @@ def plot_path(path):
     plt.close(fig)
 
 def plot_success_rate(stats, window=50):
-    """
-    Trace le taux de réussite : proportion d'épisodes où la base a été atteinte.
-    le cumul et une moyenne glissante pour lisser.
-    """
-    goals = stats['goals']  # vecteur 0/1 de longueur N_EPISODES
+    goals = stats['goals']
     episodes = np.arange(1, len(goals) + 1)
 
     cumulative_rate = np.cumsum(goals) / episodes
@@ -189,7 +175,6 @@ def plot_success_rate(stats, window=50):
     plt.pause(3)
     plt.show()
 
-#MAIN
 if __name__=="__main__":
     show_maze()
     Q_final, stats = train_q_learning()

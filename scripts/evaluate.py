@@ -1,20 +1,9 @@
-"""
-Evaluate the Q-learning agent against the exact optimum of the same MDP.
-
-The maze is a deterministic MDP with known transitions, so value iteration gives the optimal
-policy. The script trains Q-learning on several seeds (same hyperparameters as main.py), then
-measures, for every start cell, whether the greedy policy reaches the base and how many extra
-steps it takes compared with the optimal policy.
-
-    python evaluate.py   ->   results.md, outputs_images/evaluation.png
-"""
-
 import os
 import random
 
 import numpy as np
 
-import main as agent  # reuses the environment, hyperparameters and training loop of main.py
+import main as agent
 
 import matplotlib.pyplot as plt  # noqa: E402  (main.py selects TkAgg; switch to a file backend)
 
@@ -26,7 +15,6 @@ RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "result
 
 
 def value_iteration(tol=1e-9):
-    """Exact optimal values and policy: V(s) = max_a [ r(s, a) + gamma * V(s') ], the base is terminal."""
     v = {s: 0.0 for s in agent.valid_states}
     while True:
         delta = 0.0
@@ -78,7 +66,6 @@ def main():
             "goals": stats["goals"],
         })
 
-    # Learning curve (mean over seeds) and per-seed table.
     window = 50
     curves = np.array([np.convolve(r["goals"], np.ones(window) / window, mode="valid") for r in runs])
     x = np.arange(window, agent.N_EPISODES + 1)

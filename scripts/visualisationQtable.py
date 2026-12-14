@@ -5,17 +5,13 @@ import matplotlib.pyplot as plt
 from maze_layout import GRID_WIDTH, GRID_HEIGHT, build_maze
 
 
-#constantes
-
 ACTIONS = ['up', 'down', 'left', 'right']
 BASE_POSITION = (1, 1)
 
-# Définition des murs
 
 WALLS = build_maze()
 
 
-#Q-table
 Q = np.load("q_table.npy")
 
 valid_states = [
@@ -29,13 +25,12 @@ idx_to_state = {i: s for s, i in state_to_idx.items()}
 
 
 direction_map = {
-    0: (0, 1),   # up
-    1: (0, -1),  # down
-    2: (-1, 0),  # left
-    3: (1, 0),   # right
+    0: (0, 1),
+    1: (0, -1),
+    2: (-1, 0),
+    3: (1, 0),
 }
 
-# Préparation du champ
 
 X, Y, U, V, C, LW = [], [], [], [], [], []
 max_q = np.max(Q)
@@ -46,7 +41,6 @@ for idx, q_vals in enumerate(Q):
     best_a = int(np.argmax(q_vals))
     dx, dy = direction_map[best_a]
     c = q_vals[best_a] / max_q
-    #épaisseur selon proximité base
     dist = np.hypot(x - BASE_POSITION[0], y - BASE_POSITION[1])
     lw = 0.5 + (1 - dist / max_dist) * 2.5
 
@@ -55,7 +49,6 @@ for idx, q_vals in enumerate(Q):
     C.append(c); LW.append(lw)
 
 
-# Tracé
 plt.figure(figsize=(10, 10))
 quiv = plt.quiver(
     X, Y, U, V, C,
@@ -64,7 +57,6 @@ quiv = plt.quiver(
 )
 plt.colorbar(quiv, label='Q-value normalisée')
 
-#Base et murs
 plt.plot(*BASE_POSITION, 'ro', markersize=10, label='Base')
 for w in WALLS:
     plt.plot(*w, 'ks', markersize=6)
